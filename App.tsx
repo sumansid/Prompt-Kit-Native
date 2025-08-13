@@ -23,15 +23,67 @@ import {
 } from 'components/LLMResponse';
 import ThreeDotsLoader from 'components/ThreeDotsLoader';
 import ResponseStream from 'components/ResponseStream';
+import {
+  ChatContainer,
+  ChatContainerRoot,
+  ChatContainerContent,
+  Message,
+  MessageContent,
+  exampleChatData,
+} from 'components/ChatContainer';
+import { ModelSelector, defaultModels, ModelOption } from 'components/ModelSelector';
 
 export default function App() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [selectedModel, setSelectedModel] = useState<ModelOption>(defaultModels[0]);
 
   return (
-    <SafeAreaView className="flex-1">
-      <ScreenContent title="Home" path="App.tsx" />
-      <ScrollView>
+    <SafeAreaView className="flex-1 ">
+      {/* <ScreenContent title="Home" path="App.tsx" /> */}
+
+      {/* Model Selector */}
+      <View className="border-b border-gray-200 bg-white px-4 py-3">
+        <ModelSelector
+          selectedModel={selectedModel}
+          models={defaultModels}
+          onModelChange={setSelectedModel}
+        />
+      </View>
+
+      {/* Chat Container Demo */}
+      <ChatContainerRoot>
+        <ChatContainerContent className="pb-48">
+          {exampleChatData.map((message) => (
+            <Message
+              key={message.id}
+              className={message.type === 'user' ? 'justify-end' : 'justify-start'}>
+              <MessageContent variant={message.type === 'user' ? 'user' : 'assistant'}>
+                {message.type === 'assistant' ? (
+                  <LLMResponse>
+                    <LLMResponseContent content={message.content} />
+                    <LLMResponseActions>
+                      <LLMResponseActionGroup className="flex-row gap-2">
+                        <LLMResponseAction variant="icon" size="sm">
+                          <Ionicons name="thumbs-up-outline" size={16} color="#666" />
+                        </LLMResponseAction>
+                        <LLMResponseAction variant="icon" size="sm">
+                          <Ionicons name="copy-outline" size={16} color="#666" />
+                        </LLMResponseAction>
+                      </LLMResponseActionGroup>
+                    </LLMResponseActions>
+                  </LLMResponse>
+                ) : (
+                  message.content
+                )}
+              </MessageContent>
+            </Message>
+          ))}
+        </ChatContainerContent>
+      </ChatContainerRoot>
+
+      {/* Original components for reference - uncomment to see them */}
+      {/* <ScrollView>
         <LLMResponse>
           <LLMResponseContentWithFeedback content="This is a test" />
         </LLMResponse>
@@ -48,30 +100,30 @@ export default function App() {
             <ThreeDotsLoader color="black" size={15} />
           </LLMResponse>
         </View>
-      </ScrollView>
+      </ScrollView> */}
 
       {/* Prompt Input - Claude */}
       <PromptInput
         value={input}
         onValueChange={setInput}
         isLoading={loading}
-        className=" border-gray-300 bg-[#30302E]">
+        className=" border-2 border-gray-200 bg-white">
         <PromptInputTextarea />
         <PromptInputActions className="justify-end">
           <PromptInputActionGroup className="gap-4">
-            <PromptInputAction className="bg-white">
-              <Ionicons name="add" size={24} color="#30302E" />
+            <PromptInputAction className="bg-black">
+              <Ionicons name="add" size={24} color="#FFFFFF" />
             </PromptInputAction>
-            <PromptInputAction variant="button" className="bg-white">
-              <Ionicons name="globe-outline" size={18} color="#30302E" />
-              <Text className="ml-2 font-medium text-[#30302E]">Search</Text>
+            <PromptInputAction variant="button" className="bg-black">
+              <Ionicons name="globe-outline" size={18} color="#FFFFFF" />
+              <Text className="ml-2 font-medium text-white">Search</Text>
             </PromptInputAction>
-            <PromptInputAction className="bg-white">
-              <Ionicons name="mic" size={24} color="#30302E" />
+            <PromptInputAction className="bg-black">
+              <Ionicons name="mic" size={24} color="#FFFFFF" />
             </PromptInputAction>
           </PromptInputActionGroup>
-          <PromptInputAction className="bg-white">
-            <Ionicons name="arrow-up" size={24} color="#30302E" />
+          <PromptInputAction className="bg-black">
+            <Ionicons name="arrow-up" size={24} color="#FFFFFF" />
           </PromptInputAction>
         </PromptInputActions>
       </PromptInput>
@@ -80,7 +132,7 @@ export default function App() {
       {/* <PromptInput
         value={input}
         variant="rounded"
-        className="border-2 border-gray-300 bg-white p-2"
+        className="mb-0 border-2 border-gray-300 bg-white p-2"
         onValueChange={setInput}
         isLoading={loading}>
         <PromptInputTextarea placeholder="Ask Anything" />
